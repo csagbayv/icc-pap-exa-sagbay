@@ -1,10 +1,11 @@
 package edu.ups.pap.exa;
 
 public final class RegistroCorreo implements Registro {
-    // private final Registro siguiente;
+    private final Registro siguiente;
 
     public RegistroCorreo(Registro siguiente) {
-        // TODO
+        this.siguiente = siguiente;
+
     }
 
     /**
@@ -17,7 +18,22 @@ public final class RegistroCorreo implements Registro {
      */
     @Override
     public boolean registrar(Solicitud solicitud) {
-        // TODO
-        return false;
+        if (solicitud == null) {
+            return false;
+        }
+        if (solicitud.correo() == null) {
+            return false;
+
+        }
+        String correo = solicitud.correo();
+        if (!correo.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            return false;
+        }
+        String dominio = correo.substring(correo.lastIndexOf("@") + 1).toLowerCase();
+        if (!ConfiguracionRegistro.obtenerInstancia().dominiosPermitidos().contains(dominio)) {
+            return false;
+        }
+
+        return siguiente.registrar(solicitud);
     }
 }
